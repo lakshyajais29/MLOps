@@ -1,0 +1,63 @@
+# GitHub Actions workflow
+# GitHub automatically looks for workflow files inside .github/workflows/
+
+# Give the workflow a meaningful name
+name: Iris ML API - CI Pipeline
+
+# Define when GitHub should run this workflow
+# The workflow runs when code is pushed or a pull request is created for the main branch
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+# Restrict permissions to read-only access to repository contents
+permissions:
+  contents: read
+
+# Define the jobs that make up the pipeline
+jobs:
+  test-and-build:
+
+    # GitHub provides a fresh Ubuntu virtual machine for this job
+    runs-on: ubuntu-latest
+
+    # Define the steps to execute in sequence
+    steps:
+
+      # Step 1: Download the repository code to the GitHub Actions runner
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Step 2: Install the required Python version on the runner
+      - name: Install Python on Runner
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # Step 3: Install the Python dependencies required by the application and tests
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
+
+      # Step 4: Train the machine learning model
+      # This generates models/iris_model.joblib for the API to load
+      - name: Train ML Model
+        run: python train.py
+
+      # Step 5: Execute automated tests to verify the API functionality
+      # If the tests fail, the following Docker build step will not run
+      - name: Run Automated Tests
+        run: python -m pytest tests -v
+
+      # Step 6: Build the Docker image only after all tests pass
+      # github.sha provides the unique commit hash as the image tag
+      - name: Build Docker Image
+        run: docker build -t iris-ml-api:${{ github.sha }} .
+

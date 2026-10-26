@@ -1,0 +1,24 @@
+automated testing and CI/CD with github actions
+
+1.push code to github
+2. github actions starts the workflow
+3. triggered by a push or pull request
+4. run test and validate the model api behavior
+5. build image and verify docker packaging
+
+
+Part 1...What is CI/CD ?
+CI - Continuous Integration -- automatically validates the code changes thru tests 
+and build checks
+CD - Continuous Delivery -- keep changes ready to release, with production release 
+potentially requiring approval
+CD - Continuous Deployment -- automatically releases changes go production when all 
+required checks pass
+
+
+Automation testing + docker build
+- pytest + FastAPI TestClient + github actions
+
+pytest - discovers and runs automated tests and report failures
+httpx - fastApi testclient uses HTTPX to simulate HTTP requests to your application without requiring you to
+start a seperate web server
