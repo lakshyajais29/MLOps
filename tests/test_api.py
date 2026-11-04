@@ -1,45 +1,64 @@
+# Import TestClient so we can send simulated HTTP requests
 from fastapi.testclient import TestClient
-# import testClient so we can send simulated http requests
-from main import app
-# import application object defined in main.py
 
-client = TestClient(app)
-# reusable test client for all test functions
+# Import application object defined in main.py
+from main import create_app
+import pytest
 
-def test_health_endpoint():
-    # Verify that the health endpoint works
+
+class FakeIrisModel:
+    def predict(self, features):
+        # Always return class 0
+        return [0]
+
+
+def fake_model_loader():
+    return FakeIrisModel()
+
+def fake_version_loader():
+    return "test-version"
+
+
+@pytest.fixture
+def client():
+    app = create_app(
+        model_loader=fake_model_loader,
+        version_loader=fake_version_loader
+    )
+
+    with TestClient(app) as test_client:
+        yield test_client
+
+def test_health_endpoint(client):
+    """
+    Verify that the application is ruuning and can respond to a health-check request
+    """
+
     response = client.get("/health")
-
     assert response.status_code == 200
     assert response.json() == {"status": "healthy"}
+    assert response.json()["model_version"] == "test-version"
 
-
-def test_valid_iris_prediction():
-    # Input data for Iris prediction
+def test_valid_iris_prediction(client):
+    """
+    Verify that we are getting valid predictions
+    """
     payload = {
-        "sepal_length": 5.1,
-        "sepal_width": 3.5,
-        "petal_length": 1.4,
-        "petal_width": 0.2
+        "sepal_length": 3.4,
+        "sepal_width": 1.4,
+        "petal_length": 3.4,
+        "petal_width": 0.4
     }
 
-    # Send a simulated POST request
+    # Send a simulated POST request with JSON input
     response = client.post("/predict", json=payload)
 
-    # Verify that the request succeeds
+    # Endpoint should accept the valid input
     assert response.status_code == 200
 
     result = response.json()
-
-    # Verify the response contains the expected keys
     assert "prediction" in result
     assert "class_name" in result
 
-    # Verify the prediction is valid
-    assert result["class_name"] in [
-        "setosa",
-        "versicolor",
-        "virginica"
-    ]
-
+    assert result["class_name"] in ["setosa", "versicolor", "virginica"]
     assert result["prediction"] in [0, 1, 2]
