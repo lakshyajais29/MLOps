@@ -1,0 +1,18 @@
+[
+  {
+    "question": "How long does standard shipping usually take after dispatch?",
+    "reference": "Standard shipping typically takes 3–7 business days after dispatch. This is an estimate, not a guarantee."
+  },
+  {
+    "question": "How soon should I report an item that arrived damaged?",
+    "reference": "Contact customer support within 7 calendar days after delivery. Include the order number and clear photos of the item and packaging when possible."
+  },
+  {
+    "question": "How long can I take to return an eligible product?",
+    "reference": "Most eligible products may be returned within 30 calendar days after delivery. A product-specific return window takes precedence."
+  },
+  {
+    "question": "What happens if an order has not arrived by the end of the delivery estimate?",
+    "reference": "Check the tracking information and contact customer support with the order number so they can investigate with the carrier."
+  }
+]

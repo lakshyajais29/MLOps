@@ -1,0 +1,12 @@
+google-genai
+streamlit
+python-dotenv
+langchain
+langchain-community
+langchain-text-splitters
+langchain-google-genai
+langchain-huggingface
+faiss-cpu
+sentence-transformers
+ragas
+pytest
